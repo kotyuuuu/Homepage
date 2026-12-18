@@ -1,0 +1,1756 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171717">
+<title>my-original-pc (MOP by ko)</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --green: #00ff88;
+    --background: #171717;
+    --panel: #222;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px 14px;
+    background: var(--background);
+    color: #eee;
+    font-family: monospace;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+h1 {
+    color: var(--green);
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #999;
+}
+
+.panel {
+    width: 100%;
+    max-width: 850px;
+    margin: 18px auto;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid #444;
+    border-radius: 8px;
+}
+
+h2 {
+    color: var(--green);
+    font-size: 18px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 10px;
+}
+
+h3 {
+    color: var(--green);
+    font-size: 15px;
+    margin-top: 24px;
+}
+
+.field {
+    margin: 16px 0;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+input[type="file"],
+input[type="number"],
+input[type="text"],
+select {
+    width: 100%;
+    padding: 10px;
+    background: #111;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 5px;
+}
+
+.file-info {
+    color: #aaa;
+    font-size: 12px;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+button {
+    margin: 5px;
+    padding: 11px 17px;
+    background: #333;
+    color: white;
+    border: 1px solid var(--green);
+    border-radius: 5px;
+    font-family: monospace;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:hover:not(:disabled) {
+    background: #006633;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: #006633;
+}
+
+.danger {
+    border-color: #ff5555;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+#status {
+    color: var(--green);
+    overflow-wrap: anywhere;
+}
+
+#screen_container {
+    width: 100%;
+    min-height: 300px;
+    margin-top: 15px;
+    padding: 10px;
+    background: #000;
+    border: 3px solid var(--green);
+    overflow: auto;
+    text-align: left;
+    position: relative;
+}
+
+#screen_container > div {
+    white-space: pre;
+    font: 14px monospace;
+    line-height: 14px;
+    text-align: left;
+}
+
+#screen_container canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+#screen_container:focus {
+    outline: 2px solid var(--green);
+}
+
+.note {
+    color: #999;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.hidden {
+    display: none !important;
+}
+
+footer {
+    text-align: center;
+    color: #666;
+    font-size: 12px;
+    margin: 35px 0;
+}
+
+/* HDD管理 */
+
+.disk-card {
+    background: #151515;
+    border: 1px solid #444;
+    border-left: 3px solid var(--green);
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+}
+
+.disk-card strong {
+    color: var(--green);
+}
+
+.disk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.disk-progress {
+    width: 100%;
+    height: 18px;
+    accent-color: var(--green);
+}
+
+.disk-progress-status {
+    color: var(--green);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* Windows JIS Virtual Keyboard */
+
+#virtual-keyboard {
+    margin-top: 20px;
+    padding: 12px;
+    background: #202020;
+    border: 1px solid #555;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.keyboard-title {
+    color: var(--green);
+    text-align: center;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+.keyboard-layout {
+    min-width: 850px;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 5px 0;
+}
+
+.key {
+    flex: 1;
+    min-width: 0;
+    height: 43px;
+    margin: 0;
+    padding: 4px;
+    background: #111;
+    border: 1px solid #555;
+    border-radius: 5px;
+    color: white;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: bold;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+.key.wide {
+    flex: 1.5;
+}
+
+.key.extra-wide {
+    flex: 2;
+}
+
+.key.space {
+    flex: 5;
+}
+
+.key.active {
+    background: #006633;
+    border-color: var(--green);
+    color: white;
+}
+
+.key:disabled {
+    opacity: .4;
+}
+
+#keyboard-message {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>my-original-pc (MOP by ko)</h1>
+    <p class="subtitle">USE x86 VIRTUAL COMPUTER</p>
+</header>
+
+<!-- SETTINGS -->
+
+<section class="panel" id="settings">
+
+<h2>VIRTUAL MACHINE SETTINGS</h2>
+
+<h3>Memory</h3>
+
+<div class="field">
+    <label for="memory">RAM容量</label>
+    <select id="memory">
+        <option value="64">64 MB</option>
+        <option value="128" selected>128 MB</option>
+        <option value="256">256 MB</option>
+        <option value="512">512 MB</option>
+    </select>
+</div>
+
+<h3>Storage Devices</h3>
+
+<div class="field">
+    <label for="cdrom">CD-ROM / ISO</label>
+    <input type="file" id="cdrom" accept=".iso,.img">
+    <div class="file-info" id="cdrom-info">
+        ファイル未選択
+    </div>
+</div>
+
+<div class="field">
+    <label for="hda">Hard Disk 1 - ファイルから選択</label>
+    <input type="file" id="hda" accept=".img,.bin,.hdd,.vhd">
+    <div class="file-info" id="hda-info">
+        ファイル未選択
+    </div>
+
+    <label for="hda-created">または作成済みHDDを選択</label>
+    <select id="hda-created">
+        <option value="">選択なし</option>
+    </select>
+</div>
+
+<div class="field">
+    <label for="hdb">Hard Disk 2 - ファイルから選択</label>
+    <input type="file" id="hdb" accept=".img,.bin,.hdd,.vhd">
+    <div class="file-info" id="hdb-info">
+        ファイル未選択
+    </div>
+
+    <label for="hdb-created">または作成済みHDDを選択</label>
+    <select id="hdb-created">
+        <option value="">選択なし</option>
+    </select>
+</div>
+
+<div class="field">
+    <label for="fda">Floppy Disk 1</label>
+    <input type="file" id="fda" accept=".img,.ima,.flp">
+    <div class="file-info" id="fda-info">
+        ファイル未選択
+    </div>
+</div>
+
+<div class="field">
+    <label for="fdb">Floppy Disk 2</label>
+    <input type="file" id="fdb" accept=".img,.ima,.flp">
+    <div class="file-info" id="fdb-info">
+        ファイル未選択
+    </div>
+</div>
+
+<h3>Boot Settings</h3>
+
+<div class="field">
+    <label for="boot-order">起動順序</label>
+    <select id="boot-order">
+        <option value="0">Auto</option>
+        <option value="531">CD / Floppy / HDD</option>
+        <option value="291">CD / HDD / Floppy</option>
+        <option value="561">Floppy / CD / HDD</option>
+        <option value="801">Floppy / HDD / CD</option>
+        <option value="786">HDD / Floppy / CD</option>
+        <option value="306">HDD / CD / Floppy</option>
+    </select>
+</div>
+
+<p class="note">
+    ファイルはブラウザ内で読み込まれます。
+    GitHubへアップロードされることはありません。
+    HDDの変更内容は元のファイルには自動保存されません。
+</p>
+
+<div class="controls">
+    <button class="primary" id="start-button">
+        POWER ON
+    </button>
+</div>
+
+</section>
+
+<!-- HDD MANAGER -->
+
+<section class="panel" id="disk-manager">
+
+<h2>VIRTUAL HDD MANAGER</h2>
+
+<p class="note">
+    RAW形式の仮想HDDを作成します。
+    最大50GBまで指定できます。
+    大容量ファイルはメモリに一括展開せず、分割して保存します。
+</p>
+
+<div class="field">
+    <label for="disk-name">HDD Name</label>
+    <input
+        type="text"
+        id="disk-name"
+        value="MY VIRTUAL HDD"
+        maxlength="80"
+    >
+</div>
+
+<div class="field">
+    <label for="disk-size">HDD Capacity</label>
+
+    <input
+        type="number"
+        id="disk-size"
+        value="10"
+        min="1"
+        max="50"
+        step="1"
+    >
+
+    <select id="disk-unit">
+        <option value="GB" selected>GB (1GB = 1024MB)</option>
+        <option value="MB">MB</option>
+    </select>
+
+    <p class="note">
+        GB指定時は1～50GB、MB指定時は1～512MBです。
+    </p>
+</div>
+
+<div class="controls">
+    <button
+        class="primary"
+        id="create-disk-button"
+    >
+        CREATE VIRTUAL HDD
+    </button>
+
+    <button
+        id="cancel-disk-button"
+        disabled
+    >
+        CANCEL
+    </button>
+</div>
+
+<div id="disk-progress-area" class="hidden">
+    <progress
+        id="disk-progress"
+        class="disk-progress"
+        value="0"
+        max="100"
+    ></progress>
+
+    <p
+        id="disk-progress-status"
+        class="disk-progress-status"
+    >
+        Waiting...
+    </p>
+</div>
+
+<h3>Created HDD List</h3>
+
+<div id="disk-list">
+    <p class="note">HDDはまだありません。</p>
+</div>
+
+<p class="note">
+    ※作成したHDDのファイルは、選択した保存先に直接保存されます。
+    一覧はこのページを開いている間だけ保持されます。
+</p>
+
+</section>
+
+<!-- RUNTIME -->
+
+<section class="panel hidden" id="runtime">
+
+<h2>VIRTUAL MACHINE</h2>
+
+<p>
+    STATUS:
+    <span id="status">OFF</span>
+</p>
+
+<div class="controls">
+    <button id="pause-button">PAUSE</button>
+    <button id="restart-button">RESTART</button>
+    <button class="danger" id="stop-button">
+        POWER OFF
+    </button>
+    <button id="fullscreen-button">
+        FULLSCREEN
+    </button>
+</div>
+
+<h3>VIRTUAL PC DISPLAY</h3>
+
+<div id="screen_container" tabindex="0">
+    <div style="white-space:pre;font:14px monospace;line-height:14px"></div>
+    <canvas style="display:none"></canvas>
+</div>
+
+<p class="note">
+    画面をクリックしてキーボード入力を行います。
+</p>
+
+<!-- VIRTUAL KEYBOARD -->
+
+<div id="virtual-keyboard">
+
+    <div class="keyboard-title">
+        WINDOWS JAPANESE JIS KEYBOARD
+    </div>
+
+    <div class="keyboard-layout">
+
+        <div class="keyboard-row">
+            <button class="key" data-code="01">Esc</button>
+            <button class="key" data-code="3B">F1</button>
+            <button class="key" data-code="3C">F2</button>
+            <button class="key" data-code="3D">F3</button>
+            <button class="key" data-code="3E">F4</button>
+            <button class="key" data-code="3F">F5</button>
+            <button class="key" data-code="40">F6</button>
+            <button class="key" data-code="41">F7</button>
+            <button class="key" data-code="42">F8</button>
+            <button class="key" data-code="43">F9</button>
+            <button class="key" data-code="44">F10</button>
+            <button class="key" data-code="57">F11</button>
+            <button class="key" data-code="58">F12</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key" data-code="29">半角</button>
+            <button class="key" data-code="02">1</button>
+            <button class="key" data-code="03">2</button>
+            <button class="key" data-code="04">3</button>
+            <button class="key" data-code="05">4</button>
+            <button class="key" data-code="06">5</button>
+            <button class="key" data-code="07">6</button>
+            <button class="key" data-code="08">7</button>
+            <button class="key" data-code="09">8</button>
+            <button class="key" data-code="0A">9</button>
+            <button class="key" data-code="0B">0</button>
+            <button class="key" data-code="0C">-</button>
+            <button class="key" data-code="0D">^</button>
+            <button class="key wide" data-code="7D">¥</button>
+            <button class="key wide" data-code="0E">BS</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key wide" data-code="0F">Tab</button>
+            <button class="key" data-code="10">Q</button>
+            <button class="key" data-code="11">W</button>
+            <button class="key" data-code="12">E</button>
+            <button class="key" data-code="13">R</button>
+            <button class="key" data-code="14">T</button>
+            <button class="key" data-code="15">Y</button>
+            <button class="key" data-code="16">U</button>
+            <button class="key" data-code="17">I</button>
+            <button class="key" data-code="18">O</button>
+            <button class="key" data-code="19">P</button>
+            <button class="key" data-code="1A">@</button>
+            <button class="key" data-code="1B">[</button>
+            <button class="key wide" data-code="1C">Enter</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key wide" data-code="3A">Caps</button>
+            <button class="key" data-code="1E">A</button>
+            <button class="key" data-code="1F">S</button>
+            <button class="key" data-code="20">D</button>
+            <button class="key" data-code="21">F</button>
+            <button class="key" data-code="22">G</button>
+            <button class="key" data-code="23">H</button>
+            <button class="key" data-code="24">J</button>
+            <button class="key" data-code="25">K</button>
+            <button class="key" data-code="26">L</button>
+            <button class="key" data-code="27">;</button>
+            <button class="key" data-code="28">:</button>
+            <button class="key" data-code="2B">]</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key wide" data-code="2A">Shift</button>
+            <button class="key" data-code="2C">Z</button>
+            <button class="key" data-code="2D">X</button>
+            <button class="key" data-code="2E">C</button>
+            <button class="key" data-code="2F">V</button>
+            <button class="key" data-code="30">B</button>
+            <button class="key" data-code="31">N</button>
+            <button class="key" data-code="32">M</button>
+            <button class="key" data-code="33">,</button>
+            <button class="key" data-code="34">.</button>
+            <button class="key" data-code="35">/</button>
+            <button class="key wide" data-code="73">ろ</button>
+            <button class="key wide" data-code="36">Shift</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key" data-code="1D">Ctrl</button>
+            <button class="key" data-code="E05B">Win</button>
+            <button class="key" data-code="38">Alt</button>
+            <button class="key" data-code="7B">無変換</button>
+            <button class="key space" data-code="39">SPACE</button>
+            <button class="key" data-code="79">変換</button>
+            <button class="key" data-code="70">かな</button>
+            <button class="key" data-code="E038">Alt</button>
+            <button class="key" data-code="E01D">Ctrl</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key" data-code="E052">Ins</button>
+            <button class="key" data-code="E053">Del</button>
+            <button class="key" data-code="E047">Home</button>
+            <button class="key" data-code="E04F">End</button>
+            <button class="key" data-code="E049">PgUp</button>
+            <button class="key" data-code="E051">PgDn</button>
+            <button class="key" data-code="E048">↑</button>
+            <button class="key" data-code="E04B">←</button>
+            <button class="key" data-code="E050">↓</button>
+            <button class="key" data-code="E04D">→</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key" data-code="45">Num</button>
+            <button class="key" data-code="E035">/</button>
+            <button class="key" data-code="37">*</button>
+            <button class="key" data-code="4A">-</button>
+            <button class="key" data-code="47">7</button>
+            <button class="key" data-code="48">8</button>
+            <button class="key" data-code="49">9</button>
+            <button class="key" data-code="4E">+</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key" data-code="4B">4</button>
+            <button class="key" data-code="4C">5</button>
+            <button class="key" data-code="4D">6</button>
+            <button class="key" data-code="4F">1</button>
+            <button class="key" data-code="50">2</button>
+            <button class="key" data-code="51">3</button>
+            <button class="key" data-code="E01C">Enter</button>
+        </div>
+
+        <div class="keyboard-row">
+            <button class="key extra-wide" data-code="52">0</button>
+            <button class="key" data-code="53">.</button>
+        </div>
+
+    </div>
+
+    <div id="keyboard-message">
+        Windows JIS keyboard / v86 PS/2
+    </div>
+
+</div>
+
+</section>
+
+<footer>
+    MY ORIGINAL PC PROJECT<br>
+    Powered by v86 Emulator
+</footer>
+
+<script src="./v86/libv86.js"></script>
+
+<script>
+"use strict";
+
+// ====================================
+// GLOBAL VARIABLES
+// ====================================
+
+let emulator = null;
+let poweredOn = false;
+let paused = false;
+let busy = false;
+
+const createdDisks = new Map();
+let nextDiskId = 1;
+
+let diskCreationCancelled = false;
+let diskCreationRunning = false;
+
+// v86の通常buffer接続で読み込むHDDの上限
+// 大容量HDDを誤って全体読み込みしないための安全制限
+const MAX_V86_BUFFER_SIZE = 512 * 1024 * 1024;
+
+// ====================================
+// HTML ELEMENTS
+// ====================================
+
+const $ = id => document.getElementById(id);
+
+// ====================================
+// FILE INFORMATION
+// ====================================
+
+function formatSize(bytes) {
+    if (bytes < 1024) {
+        return bytes + " B";
+    }
+
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(2) + " KB";
+    }
+
+    if (bytes < 1024 * 1024 * 1024) {
+        return (bytes / 1024 / 1024).toFixed(2) + " MB";
+    }
+
+    return (bytes / 1024 / 1024 / 1024).toFixed(2) + " GB";
+}
+
+const fileInputs = [
+    "cdrom", "hda", "hdb", "fda", "fdb"
+];
+
+for (const id of fileInputs) {
+    $(id).addEventListener("change", function() {
+        const file = this.files[0];
+
+        if (!file) {
+            $(id + "-info").textContent = "ファイル未選択";
+            return;
+        }
+
+        $(id + "-info").textContent =
+            file.name + " / " + formatSize(file.size);
+    });
+}
+
+// ====================================
+// STATUS
+// ====================================
+
+function setStatus(message) {
+    $("status").textContent = message;
+}
+
+// ====================================
+// READ FILE
+// ====================================
+
+async function readSelectedFile(id) {
+    const file = $(id).files[0];
+
+    if (!file) {
+        return null;
+    }
+
+    if (
+        (id === "hda" || id === "hdb") &&
+        file.size > MAX_V86_BUFFER_SIZE
+    ) {
+        throw new Error(
+            "このHDDは512MBを超えています。\n" +
+            "現在のv86接続方式ではHDD全体をメモリに読み込むため、" +
+            "このサイズのHDDは接続できません。"
+        );
+    }
+
+    setStatus("Reading " + file.name + "...");
+
+    return await file.arrayBuffer();
+}
+
+// ====================================
+// DISK MANAGER
+// ====================================
+
+function updateDiskSelectors() {
+    for (const selectorId of [
+        "hda-created",
+        "hdb-created"
+    ]) {
+        const selector = $(selectorId);
+        const previous = selector.value;
+
+        selector.innerHTML =
+            '<option value="">選択なし</option>';
+
+        for (const [id, disk] of createdDisks) {
+            const option = document.createElement("option");
+
+            option.value = String(id);
+
+            option.textContent =
+                disk.name + " (" + formatSize(disk.size) + ")";
+
+            // 大容量HDDは現在のv86接続方式では読み込まない
+            if (disk.size > MAX_V86_BUFFER_SIZE) {
+                option.disabled = true;
+                option.textContent += " - 大容量接続未対応";
+            }
+
+            selector.appendChild(option);
+        }
+
+        if (createdDisks.has(Number(previous))) {
+            const disk = createdDisks.get(Number(previous));
+
+            if (disk.size <= MAX_V86_BUFFER_SIZE) {
+                selector.value = previous;
+            }
+        }
+    }
+}
+
+function renderDiskList() {
+    const list = $("disk-list");
+
+    list.innerHTML = "";
+
+    if (createdDisks.size === 0) {
+        list.textContent = "HDDはまだありません。";
+        list.className = "note";
+        return;
+    }
+
+    list.className = "";
+
+    for (const [id, disk] of createdDisks) {
+        const card = document.createElement("div");
+        card.className = "disk-card";
+
+        const title = document.createElement("strong");
+        title.textContent = disk.name;
+
+        const info = document.createElement("p");
+        info.textContent =
+            "Capacity: " + formatSize(disk.size) +
+            " / RAW image";
+
+        const saved = document.createElement("p");
+        saved.className = "note";
+        saved.textContent =
+            "保存ファイル: " + disk.fileName;
+
+        const actions = document.createElement("div");
+        actions.className = "disk-actions";
+
+        const hdaButton = document.createElement("button");
+        hdaButton.textContent = "USE AS HDD 1";
+        hdaButton.disabled =
+            disk.size > MAX_V86_BUFFER_SIZE;
+
+        hdaButton.addEventListener("click", () => {
+            if (poweredOn || busy) return;
+
+            $("hda").value = "";
+            $("hda-created").value = String(id);
+            $("hda-info").textContent =
+                "作成済みHDDを使用: " + disk.name;
+            $("hda-created").scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        });
+
+        const hdbButton = document.createElement("button");
+        hdbButton.textContent = "USE AS HDD 2";
+        hdbButton.disabled =
+            disk.size > MAX_V86_BUFFER_SIZE;
+
+        hdbButton.addEventListener("click", () => {
+            if (poweredOn || busy) return;
+
+            $("hdb").value = "";
+            $("hdb-created").value = String(id);
+            $("hdb-info").textContent =
+                "作成済みHDDを使用: " + disk.name;
+            $("hdb-created").scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        });
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "REMOVE FROM LIST";
+        removeButton.className = "danger";
+
+        removeButton.addEventListener("click", () => {
+            if (poweredOn || busy) {
+                alert("仮想PCの電源を切ってから操作してください。");
+                return;
+            }
+
+            if (!confirm(
+                disk.name +
+                " を一覧から取り除きますか？\n" +
+                "保存済みのファイル自体は削除されません。"
+            )) {
+                return;
+            }
+
+            createdDisks.delete(id);
+
+            updateDiskSelectors();
+            renderDiskList();
+        });
+
+        actions.append(
+            hdaButton,
+            hdbButton,
+            removeButton
+        );
+
+        card.append(
+            title,
+            info,
+            saved,
+            actions
+        );
+
+        list.appendChild(card);
+    }
+}
+
+// ====================================
+// CREATE LARGE VIRTUAL DISK
+// ====================================
+
+function setDiskCreationUI(running) {
+    $("create-disk-button").disabled = running;
+    $("cancel-disk-button").disabled = !running;
+    $("disk-name").disabled = running;
+    $("disk-size").disabled = running;
+    $("disk-unit").disabled = running;
+}
+
+function cancelDiskCreation() {
+    if (!diskCreationRunning) return;
+
+    diskCreationCancelled = true;
+
+    $("disk-progress-status").textContent =
+        "キャンセル処理中...";
+}
+
+async function createVirtualDisk() {
+    if (diskCreationRunning || busy || poweredOn) {
+        return;
+    }
+
+    const name = $("disk-name").value.trim();
+    const amount = Number($("disk-size").value);
+    const unit = $("disk-unit").value;
+
+    if (!name) {
+        alert("HDD名を入力してください。");
+        return;
+    }
+
+    if (!Number.isInteger(amount) || amount < 1) {
+        alert("容量を正しく入力してください。");
+        return;
+    }
+
+    let sizeBytes;
+
+    if (unit === "GB") {
+        if (amount > 50) {
+            alert("GB指定時の最大容量は50GBです。");
+            return;
+        }
+
+        sizeBytes =
+            amount * 1024 * 1024 * 1024;
+    } else {
+        if (amount > 512) {
+            alert("MB指定時の最大容量は512MBです。");
+            return;
+        }
+
+        sizeBytes =
+            amount * 1024 * 1024;
+    }
+
+    // 大容量ファイルをBlobとして作らず、直接保存する
+    if (typeof window.showSaveFilePicker !== "function") {
+        alert(
+            "このブラウザーでは大容量HDDの直接保存に対応していません。\n" +
+            "ChromeでGitHub Pages版を開いてください。"
+        );
+        return;
+    }
+
+    const safeName =
+        name.replace(/[\\/:*?"<>|]/g, "_");
+
+    const fileName = safeName + ".img";
+
+    const chunkSize = 4 * 1024 * 1024;
+    const zeroChunk = new Uint8Array(chunkSize);
+
+    let writable = null;
+    let completed = false;
+
+    diskCreationRunning = true;
+    diskCreationCancelled = false;
+
+    setDiskCreationUI(true);
+
+    $("disk-progress-area").classList.remove("hidden");
+    $("disk-progress").value = 0;
+    $("disk-progress-status").textContent =
+        "保存先を選択してください...";
+
+    try {
+        const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+                description: "RAW HDD Image",
+                accept: {
+                    "application/octet-stream": [".img"]
+                }
+            }]
+        });
+
+        if (diskCreationCancelled) {
+            throw new Error("CANCELLED");
+        }
+
+        writable = await handle.createWritable();
+
+        let written = 0;
+        let lastUpdate = 0;
+
+        $("disk-progress-status").textContent =
+            "HDDイメージを作成しています...";
+
+        while (written < sizeBytes) {
+            if (diskCreationCancelled) {
+                throw new Error("CANCELLED");
+            }
+
+            const remaining = sizeBytes - written;
+            const currentSize =
+                Math.min(chunkSize, remaining);
+
+            if (currentSize === chunkSize) {
+                await writable.write(zeroChunk);
+            } else {
+                await writable.write(
+                    zeroChunk.subarray(0, currentSize)
+                );
+            }
+
+            written += currentSize;
+
+            if (
+                written - lastUpdate >= 32 * 1024 * 1024 ||
+                written === sizeBytes
+            ) {
+                const percent =
+                    written / sizeBytes * 100;
+
+                $("disk-progress").value = percent;
+
+                $("disk-progress-status").textContent =
+                    "作成中: " + percent.toFixed(1) + "% (" +
+                    formatSize(written) + " / " +
+                    formatSize(sizeBytes) + ")";
+
+                lastUpdate = written;
+
+                await new Promise(resolve =>
+                    requestAnimationFrame(resolve)
+                );
+            }
+        }
+
+        if (diskCreationCancelled) {
+            throw new Error("CANCELLED");
+        }
+
+        await writable.close();
+        writable = null;
+
+        completed = true;
+
+        const id = nextDiskId++;
+
+        createdDisks.set(id, {
+            id,
+            name,
+            size: sizeBytes,
+            fileName,
+            handle
+        });
+
+        updateDiskSelectors();
+        renderDiskList();
+
+        $("disk-progress").value = 100;
+        $("disk-progress-status").textContent =
+            "作成完了: " + formatSize(sizeBytes);
+
+        alert(
+            "仮想HDDを作成しました。\n\n" +
+            "名前: " + name + "\n" +
+            "容量: " + formatSize(sizeBytes) + "\n" +
+            "形式: RAW (.img)"
+        );
+
+    } catch (error) {
+        if (writable) {
+            try {
+                await writable.abort();
+            } catch (abortError) {
+                console.error(abortError);
+            }
+        }
+
+        if (
+            error.message === "CANCELLED" ||
+            error.name === "AbortError"
+        ) {
+            $("disk-progress-status").textContent =
+                "作成をキャンセルしました。";
+        } else {
+            console.error(error);
+
+            $("disk-progress-status").textContent =
+                "エラー: " + error.message;
+
+            alert(
+                "HDD作成に失敗しました。\n\n" +
+                (error.message || "原因不明のエラー")
+            );
+        }
+    } finally {
+        diskCreationRunning = false;
+        diskCreationCancelled = false;
+
+        setDiskCreationUI(false);
+    }
+}
+
+// ====================================
+// GET DISK BUFFER
+// ====================================
+
+async function getDiskBuffer(fileInputId, selectorId) {
+    const selectedFile = $(fileInputId).files[0];
+
+    // ファイル選択を優先
+    if (selectedFile) {
+        if (selectedFile.size > MAX_V86_BUFFER_SIZE) {
+            throw new Error(
+                selectedFile.name + " は512MBを超えています。\n" +
+                "現在のv86接続方式では、この大きさのHDDを" +
+                "メモリに読み込むことはできません。"
+            );
+        }
+
+        setStatus("Reading " + selectedFile.name + "...");
+
+        return await selectedFile.arrayBuffer();
+    }
+
+    const diskId = Number($(selectorId).value);
+
+    if (!diskId) {
+        return null;
+    }
+
+    const disk = createdDisks.get(diskId);
+
+    if (!disk) {
+        return null;
+    }
+
+    if (disk.size > MAX_V86_BUFFER_SIZE) {
+        throw new Error(
+            disk.name + " は512MBを超えています。\n" +
+            "大容量HDDのv86接続機能はまだ実装されていません。"
+        );
+    }
+
+    setStatus("Reading " + disk.name + "...");
+
+    const file = await disk.handle.getFile();
+
+    return await file.arrayBuffer();
+}
+
+// ====================================
+// SCREEN RESET
+// ====================================
+
+function resetScreen() {
+    const screen = $("screen_container");
+
+    screen.innerHTML = `
+        <div style="
+            white-space:pre;
+            font:14px monospace;
+            line-height:14px;
+        "></div>
+        <canvas style="display:none"></canvas>
+    `;
+}
+
+// ====================================
+// VIRTUAL KEYBOARD
+// ====================================
+
+const pressedKeys = new Map();
+
+function sendKeyDown(code) {
+    if (!emulator || !poweredOn || paused || busy) {
+        return false;
+    }
+
+    if (
+        typeof emulator.keyboard_send_scancodes !== "function"
+    ) {
+        $("keyboard-message").textContent =
+            "このv86ではキーボードAPIを利用できません。";
+        return false;
+    }
+
+    const extended = code.startsWith("E0");
+
+    const scan = parseInt(
+        extended ? code.substring(2) : code,
+        16
+    );
+
+    if (Number.isNaN(scan)) {
+        return false;
+    }
+
+    const sequence = extended
+        ? [0xE0, scan]
+        : [scan];
+
+    try {
+        emulator.keyboard_send_scancodes(sequence);
+        return true;
+    } catch (error) {
+        console.error("Key down error:", error);
+        return false;
+    }
+}
+
+function sendKeyUp(code) {
+    if (!emulator || !poweredOn) {
+        return;
+    }
+
+    const extended = code.startsWith("E0");
+
+    const scan = parseInt(
+        extended ? code.substring(2) : code,
+        16
+    );
+
+    if (Number.isNaN(scan)) {
+        return;
+    }
+
+    const release = scan | 0x80;
+
+    const sequence = extended
+        ? [0xE0, release]
+        : [release];
+
+    try {
+        emulator.keyboard_send_scancodes(sequence);
+    } catch (error) {
+        console.error("Key up error:", error);
+    }
+}
+
+function pressVirtualKey(button, event) {
+    event.preventDefault();
+
+    const code = button.dataset.code;
+
+    if (!code || pressedKeys.has(code)) {
+        return;
+    }
+
+    if (!sendKeyDown(code)) {
+        return;
+    }
+
+    pressedKeys.set(code, button);
+    button.classList.add("active");
+
+    try {
+        button.setPointerCapture(event.pointerId);
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+function releaseVirtualKey(code) {
+    if (!pressedKeys.has(code)) {
+        return;
+    }
+
+    const button = pressedKeys.get(code);
+
+    pressedKeys.delete(code);
+
+    button.classList.remove("active");
+
+    sendKeyUp(code);
+}
+
+function releaseAllVirtualKeys() {
+    for (const code of Array.from(pressedKeys.keys())) {
+        releaseVirtualKey(code);
+    }
+}
+
+document.querySelectorAll(
+    "#virtual-keyboard .key"
+).forEach(button => {
+    button.addEventListener("pointerdown", event => {
+        pressVirtualKey(button, event);
+    });
+
+    button.addEventListener("pointerup", () => {
+        releaseVirtualKey(button.dataset.code);
+    });
+
+    button.addEventListener("pointercancel", () => {
+        releaseVirtualKey(button.dataset.code);
+    });
+
+    button.addEventListener("lostpointercapture", () => {
+        releaseVirtualKey(button.dataset.code);
+    });
+
+    button.addEventListener("contextmenu", event => {
+        event.preventDefault();
+    });
+});
+
+window.addEventListener("blur", releaseAllVirtualKeys);
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        releaseAllVirtualKeys();
+    }
+});
+
+// ====================================
+// BUTTON STATE
+// ====================================
+
+function updateButtons() {
+    $("start-button").disabled =
+        poweredOn || busy;
+
+    $("pause-button").disabled =
+        !poweredOn || busy;
+
+    $("restart-button").disabled =
+        !poweredOn || busy;
+
+    $("stop-button").disabled =
+        !poweredOn || busy;
+}
+
+// ====================================
+// POWER ON
+// ====================================
+
+async function powerOn() {
+    if (poweredOn || busy) {
+        return;
+    }
+
+    if (typeof V86 === "undefined") {
+        alert(
+            "libv86.jsを読み込めません。\n" +
+            "v86フォルダを確認してください。"
+        );
+        return;
+    }
+
+    busy = true;
+    updateButtons();
+
+    $("settings").classList.add("hidden");
+    $("disk-manager").classList.add("hidden");
+    $("runtime").classList.remove("hidden");
+
+    resetScreen();
+
+    setStatus("Preparing virtual PC...");
+
+    try {
+        const cdrom = await readSelectedFile("cdrom");
+
+        const hda = await getDiskBuffer(
+            "hda",
+            "hda-created"
+        );
+
+        const hdb = await getDiskBuffer(
+            "hdb",
+            "hdb-created"
+        );
+
+        const fda = await readSelectedFile("fda");
+        const fdb = await readSelectedFile("fdb");
+
+        const options = {
+            wasm_path: "./v86/v86.wasm",
+
+            memory_size:
+                Number($("memory").value) *
+                1024 * 1024,
+
+            vga_memory_size:
+                8 * 1024 * 1024,
+
+            screen: {
+                container: $("screen_container"),
+                use_graphical_text: true
+            },
+
+            bios: {
+                url: "./seabios.bin"
+            },
+
+            vga_bios: {
+                url: "./vgabios.bin"
+            },
+
+            boot_order:
+                Number($("boot-order").value),
+
+            autostart: true
+        };
+
+        if (cdrom) {
+            options.cdrom = {
+                buffer: cdrom
+            };
+        }
+
+        if (hda) {
+            options.hda = {
+                buffer: hda
+            };
+        }
+
+        if (hdb) {
+            options.hdb = {
+                buffer: hdb
+            };
+        }
+
+        if (fda) {
+            options.fda = {
+                buffer: fda
+            };
+        }
+
+        if (fdb) {
+            options.fdb = {
+                buffer: fdb
+            };
+        }
+
+        setStatus("Starting v86...");
+
+        emulator = new V86(options);
+
+        emulator.add_listener(
+            "emulator-ready",
+            function() {
+                poweredOn = true;
+                paused = false;
+                busy = false;
+
+                setStatus("READY - VIRTUAL PC RUNNING");
+
+                updateButtons();
+
+                $("screen_container").focus();
+            }
+        );
+
+        emulator.add_listener(
+            "emulator-started",
+            function() {
+                if (!paused) {
+                    setStatus("RUNNING");
+                }
+            }
+        );
+
+        emulator.add_listener(
+            "emulator-stopped",
+            function() {
+                if (poweredOn && !paused) {
+                    setStatus("STOPPED");
+                }
+            }
+        );
+
+        emulator.add_listener(
+            "download-error",
+            function(error) {
+                console.error("v86 download error:", error);
+
+                setStatus(
+                    "LOAD ERROR: " +
+                    (error.file_name || "Unknown file")
+                );
+            }
+        );
+
+    } catch (error) {
+        console.error(error);
+
+        setStatus("ERROR: " + error.message);
+
+        if (emulator) {
+            try {
+                await emulator.destroy();
+            } catch (cleanupError) {
+                console.error(cleanupError);
+            }
+        }
+
+        emulator = null;
+        poweredOn = false;
+        paused = false;
+        busy = false;
+
+        $("runtime").classList.add("hidden");
+        $("settings").classList.remove("hidden");
+        $("disk-manager").classList.remove("hidden");
+
+        updateButtons();
+
+        alert(
+            "仮想PCの起動に失敗しました。\n\n" +
+            error.message
+        );
+    }
+}
+
+// ====================================
+// PAUSE / RESUME
+// ====================================
+
+async function togglePause() {
+    if (!emulator || !poweredOn || busy) {
+        return;
+    }
+
+    busy = true;
+    updateButtons();
+
+    try {
+        if (!paused) {
+            releaseAllVirtualKeys();
+
+            await emulator.stop();
+
+            paused = true;
+
+            $("pause-button").textContent = "RESUME";
+
+            setStatus("PAUSED");
+        } else {
+            await emulator.run();
+
+            paused = false;
+
+            $("pause-button").textContent = "PAUSE";
+
+            setStatus("RUNNING");
+        }
+    } catch (error) {
+        console.error(error);
+
+        setStatus("PAUSE ERROR: " + error.message);
+    } finally {
+        busy = false;
+        updateButtons();
+    }
+}
+
+// ====================================
+// RESTART
+// ====================================
+
+async function restartPC() {
+    if (!emulator || !poweredOn || busy) {
+        return;
+    }
+
+    busy = true;
+    updateButtons();
+
+    try {
+        releaseAllVirtualKeys();
+
+        paused = false;
+
+        $("pause-button").textContent = "PAUSE";
+
+        setStatus("RESTARTING...");
+
+        emulator.restart();
+    } catch (error) {
+        console.error(error);
+
+        setStatus("RESTART ERROR: " + error.message);
+    } finally {
+        busy = false;
+        updateButtons();
+    }
+}
+
+// ====================================
+// POWER OFF
+// ====================================
+
+async function powerOff() {
+    if (busy || !emulator) {
+        return;
+    }
+
+    busy = true;
+    updateButtons();
+
+    releaseAllVirtualKeys();
+
+    setStatus("POWERING OFF...");
+
+    try {
+        await emulator.stop();
+        await emulator.destroy();
+    } catch (error) {
+        console.error(error);
+    } finally {
+        emulator = null;
+
+        poweredOn = false;
+        paused = false;
+        busy = false;
+
+        $("pause-button").textContent = "PAUSE";
+
+        $("runtime").classList.add("hidden");
+
+        $("settings").classList.remove("hidden");
+        $("disk-manager").classList.remove("hidden");
+
+        resetScreen();
+
+        setStatus("OFF");
+
+        updateButtons();
+    }
+}
+
+// ====================================
+// FULLSCREEN
+// ====================================
+
+function fullscreen() {
+    if (!emulator) {
+        return;
+    }
+
+    try {
+        emulator.screen_go_fullscreen();
+    } catch (error) {
+        console.error(error);
+        setStatus("FULLSCREEN ERROR");
+    }
+}
+
+// ====================================
+// EVENT LISTENERS
+// ====================================
+
+$("start-button").addEventListener(
+    "click",
+    powerOn
+);
+
+$("pause-button").addEventListener(
+    "click",
+    togglePause
+);
+
+$("restart-button").addEventListener(
+    "click",
+    restartPC
+);
+
+$("stop-button").addEventListener(
+    "click",
+    powerOff
+);
+
+$("fullscreen-button").addEventListener(
+    "click",
+    fullscreen
+);
+
+$("create-disk-button").addEventListener(
+    "click",
+    createVirtualDisk
+);
+
+$("cancel-disk-button").addEventListener(
+    "click",
+    cancelDiskCreation
+);
+
+// ====================================
+// INITIALIZATION
+// ====================================
+
+updateButtons();
+updateDiskSelectors();
+renderDiskList();
+
+</script>
+
+</body>
+</html>
